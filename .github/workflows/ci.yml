@@ -8,6 +8,25 @@ on:
   workflow_dispatch:
 
 jobs:
+  lint:
+    name: Format, Lint & Docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: "1.22.3"
+      - name: Check formatting
+        run: crystal tool format --check src spec bench
+      - name: Install ameba
+        run: |
+          git clone --depth 1 --branch v1.6.4 https://github.com/crystal-ameba/ameba /tmp/ameba
+          cd /tmp/ameba && shards build --production
+      - name: Run ameba
+        run: /tmp/ameba/bin/ameba src spec bench
+      - name: Check docs generation
+        run: crystal docs -o /tmp/docs-check && rm -rf /tmp/docs-check
+
   test:
     name: "Test & Bench (${{ matrix.os }})"
     runs-on: ${{ matrix.os }}
@@ -21,12 +40,6 @@ jobs:
       - uses: crystal-lang/install-crystal@v1
         with:
           crystal: "1.22.3"
-      - name: Check formatting
-        if: matrix.os == 'ubuntu-latest'
-        run: crystal tool format --check src spec bench
-      - name: Check docs generation
-        if: matrix.os == 'ubuntu-latest'
-        run: crystal docs -o /tmp/docs-check && rm -rf /tmp/docs-check
       - name: Run specs
         run: crystal spec --verbose
       - name: Run specs (-Dexecution_context)
