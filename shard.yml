@@ -1,0 +1,16 @@
+name: slab-allocator
+version: 1.0.0
+authors:
+  - Stephen Belanger <admin@stephenbelanger.com>
+
+description: |
+  Zero-dependency, pure-Crystal off-heap slab allocator with a multi-size-class
+  BytePool (32 B–8 KiB + large fallback) and a GC-safe TypedPool(T) for concrete
+  value types, using intrusive O(1) free lists and lazy slab carving to keep
+  payloads invisible to Boehm GC.
+
+homepage: https://github.com/Qard/slab-allocator
+repository: https://github.com/Qard/slab-allocator
+
+crystal: '>= 1.22.0'
+license: MIT
