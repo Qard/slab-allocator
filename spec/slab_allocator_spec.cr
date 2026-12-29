@@ -49,6 +49,21 @@ describe SlabAllocator::BytePool do
     pool.slab_count.should eq 0
   end
 
+  it "maps every byte length 1..8193 to the exact smallest size class via O(1) clz" do
+    pool = SlabAllocator::BytePool.new
+    classes = SlabAllocator::BytePool::SIZE_CLASSES
+    (1..8193).each do |len|
+      expected = SlabAllocator::BytePool::LARGE_CLASS
+      classes.each_with_index do |slot_size, idx|
+        if len <= slot_size
+          expected = idx.to_u8
+          break
+        end
+      end
+      pool.class_for(len).should eq expected
+    end
+  end
+
   it "handles empty slices cleanly" do
     pool = SlabAllocator::BytePool.new
     h = pool.alloc(Bytes.empty, flags: 2_u8)

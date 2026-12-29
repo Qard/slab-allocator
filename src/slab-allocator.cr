@@ -26,7 +26,7 @@
 # ```
 module SlabAllocator
   # Current shard version.
-  VERSION = "1.0.0"
+  VERSION = "1.0.1"
 
   # Raised when an off-heap allocation fails (out of memory).
   class OutOfMemoryError < Exception
